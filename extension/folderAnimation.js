@@ -3,6 +3,7 @@
 
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
+import {popupOptions} from './compat.js';
 import {FlowEffect} from './effects.js';
 import {animation, duration, frame} from './core/preferences.js';
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
@@ -20,7 +21,7 @@ export class FolderAnimation {
             this._cancelOpen(menu);
             if (!host._enabled || menu._destroying)
                 return;
-            menu.open(BoxPointer.PopupAnimation.NONE);
+            menu.open(popupOptions(menu, BoxPointer.PopupAnimation.NONE));
             this._animate(menu, side, true);
         };
         if (this._anchorReady(menu)) {

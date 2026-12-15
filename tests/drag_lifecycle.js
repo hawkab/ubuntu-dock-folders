@@ -38,6 +38,8 @@ export async function checkDragLifecycle(folders, third, until, assert) {
                 'Drag fixture did not open');
             await Scripting.sleep(500);
             let record = recordFor(key);
+            assert(!record.menu._boxPointer._muteInput?.enabled,
+                'Folder kept its input-blocking gesture after the opening animation');
             const button = record.tiles.get(third.desktop);
             const [x,y] = button.get_transformed_position();
             const [width,height] = button.get_transformed_size();

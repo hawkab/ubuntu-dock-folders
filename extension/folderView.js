@@ -8,7 +8,7 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {FolderMenuManager, WindowPreviews} from './windowPreviews.js';
-import {createBoxLayout} from './compat.js';
+import {createBoxLayout, popupOptions} from './compat.js';
 import {contract} from './core/contract.js';
 import {folderInteraction} from './core/folderInteraction.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -174,7 +174,9 @@ export class FolderView {
         const closeMenu = menu.close.bind(menu);
         menu.close = (...args) => {
             host._animation._cancelOpen(menu);
-            closeMenu(...args);
+            if (typeof args[0] === 'number')
+                args[0] = popupOptions(menu, args[0]);
+            return closeMenu(...args);
         };
         menu._boxPointer.close = (animation, callback) => {
             if (menu._destroying) {

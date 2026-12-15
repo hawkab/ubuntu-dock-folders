@@ -9,7 +9,13 @@
 #if DOCK_KWIN_REGIONS
 #include "scene/backgroundeffectitem.h"
 #endif
+#if __has_include("wayland/blur.h")
 #include "wayland/blur.h"
+#define DOCK_KWIN_LEGACY_BLUR 1
+#else
+#include "main.h"
+#define DOCK_KWIN_LEGACY_BLUR 0
+#endif
 #include "wayland/surface.h"
 #include <QHash>
 #include <QPointer>
@@ -17,6 +23,7 @@
 #include <QTimer>
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <xcb/xcb.h>
 
@@ -87,7 +94,11 @@ public:
             if (window->isVisible() && (radius(window) > 0 || samplesBackground(window))) return true;
         return false;
     }
+#if DOCK_KWIN_LEGACY_BLUR
     void prePaintScreen(ScreenPrePaintData &data, std::chrono::milliseconds presentTime) override
+#else
+    void prePaintScreen(ScreenPrePaintData &data) override
+#endif
     {
         for (EffectWindow *window : effects->stackingOrder()) {
             const double amount = radius(window);
@@ -98,7 +109,11 @@ public:
                 data.paint |= bounds.adjusted(-margin,-margin,margin,margin);
             }
         }
+#if DOCK_KWIN_LEGACY_BLUR
         effects->prePaintScreen(data, presentTime);
+#else
+        effects->prePaintScreen(data);
+#endif
     }
     void drawWindow(const RenderTarget &target, const RenderViewport &viewport,
                     EffectWindow *window, int mask, const Region &damage, WindowPaintData &data) override
@@ -199,11 +214,30 @@ private:
     }
     Region shape(EffectWindow *window) const
     {
+#if DOCK_KWIN_LEGACY_BLUR
         if (auto surface = window->surface()) {
             if (auto blur = surface->blur()) return blur->region();
             return {};
         }
         const QByteArray property = window->readProperty(m_atom, XCB_ATOM_CARDINAL, 32);
+#else
+        if (!window->isX11Client()) {
+            auto surface = window->surface();
+            return surface ? surface->blurRegion().rounded() : Region{};
+        }
+        // KWin 6.7 removed EffectWindow::readProperty on Wayland.
+        auto connection = kwinApp()->x11Connection();
+        if (!connection || !m_atom) return {};
+        const auto cookie = xcb_get_property(connection, false, window->windowId(), m_atom,
+                                             XCB_ATOM_CARDINAL, 0, UINT32_MAX);
+        std::unique_ptr<xcb_get_property_reply_t, decltype(&std::free)> reply(
+            xcb_get_property_reply(connection, cookie, nullptr), &std::free);
+        if (!reply || reply->type != XCB_ATOM_CARDINAL || reply->format != 32 || reply->bytes_after)
+            return {};
+        const auto property = QByteArray::fromRawData(
+            static_cast<const char *>(xcb_get_property_value(reply.get())),
+            xcb_get_property_value_length(reply.get()));
+#endif
         if (property.isEmpty() || property.size() % 16) return {};
         Region region;
         for (qsizetype i = 0; i < property.size(); i += 16) {

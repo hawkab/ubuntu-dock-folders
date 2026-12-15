@@ -17,26 +17,36 @@ export function roundedPath(cr, x, y, width, height, radius) {
     cr.closePath();
 }
 
+const snippetShader = typeof Clutter.ShaderEffect.new_with_snippet === 'function';
+const roundUniforms = `
+    uniform float width;
+    uniform float height;
+    uniform float radius;`;
+const roundMask = `
+    vec2 size = vec2(width, height);
+    vec2 p = cogl_tex_coord_in[0].xy * size - size * 0.5;
+    vec2 q = abs(p) - (size * 0.5 - vec2(radius));
+    float distance = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - radius;
+    float alpha = 1.0 - smoothstep(-0.75, 0.75, distance);
+    cogl_color_out *= alpha;`;
+
 /** Clip a blurred backdrop to the folder outline. */
-export const RoundedBackdrop = GObject.registerClass({GTypeName: 'DockGroupsRoundedBackdropV1'},
-class RoundedBackdrop extends Clutter.ShaderEffect {
+class RoundedBackdropEffect extends Clutter.ShaderEffect {
     _init() {
-        super._init({shader_type: Clutter.ShaderType?.FRAGMENT_SHADER ?? Cogl.ShaderType.FRAGMENT});
+        if (snippetShader) {
+            super._init();
+        } else {
+            super._init({shader_type: Clutter.ShaderType?.FRAGMENT_SHADER ?? Cogl.ShaderType.FRAGMENT});
+            this.set_shader_source(`
+                uniform sampler2D tex;
+                ${roundUniforms}
+                void main() {
+                    cogl_color_out = texture2D(tex, cogl_tex_coord_in[0].xy) * cogl_color_in;
+                    ${roundMask}
+                }`);
+        }
         this._values = new Map();
         this._dimensions = new Map();
-        this.set_shader_source(`
-            uniform sampler2D tex;
-            uniform float width;
-            uniform float height;
-            uniform float radius;
-            void main() {
-                vec2 size = vec2(width, height);
-                vec2 p = cogl_tex_coord_in[0].xy * size - size * 0.5;
-                vec2 q = abs(p) - (size * 0.5 - vec2(radius));
-                float distance = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - radius;
-                float alpha = 1.0 - smoothstep(-0.75, 0.75, distance);
-                cogl_color_out = texture2D(tex, cogl_tex_coord_in[0].xy) * cogl_color_in * alpha;
-            }`);
     }
 
     vfunc_paint_target(...args) {
@@ -60,7 +70,18 @@ class RoundedBackdrop extends Clutter.ShaderEffect {
         }
         super.vfunc_paint_target(...args);
     }
-});
+}
+
+// Only register the new virtual method on Clutter versions that provide it.
+if (snippetShader) {
+    Object.defineProperty(RoundedBackdropEffect.prototype, 'vfunc_get_static_snippet', {
+        value() {
+            return Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, roundUniforms, roundMask);
+        },
+    });
+}
+export const RoundedBackdrop = GObject.registerClass(
+    {GTypeName: 'DockGroupsRoundedBackdropV1'}, RoundedBackdropEffect);
 
 /** Deform a folder mesh relative to its dock icon. */
 export const FlowEffect = GObject.registerClass({GTypeName: 'DockGroupsFlowV2'},

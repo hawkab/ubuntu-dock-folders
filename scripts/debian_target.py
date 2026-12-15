@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {"noble": "gnome", "resolute": "desktops", "stonking": "desktops"}
 DESKTOP_DEPENDENCIES = (
     "cmake", "kwin-dev", "kwin-x11-dev", "qt6-base-private-dev", "qt6-declarative-dev",
-    "qt6-shader-baker", "libwayland-dev", "libkf6windowsystem-dev", "libxfce4panel-2.0-dev",
+    "qt6-shader-baker", "libdrm-dev", "libxcb1-dev", "libwayland-dev", "libkf6windowsystem-dev", "libxfce4panel-2.0-dev",
     "libxfce4ui-2-dev", "libxfce4windowing-0-dev", "libwnck-3-dev", "libgtk-layer-shell-dev",
     "libxcomposite-dev", "plasma-workspace", "plasma-desktop", "kwin-wayland", "kwin-x11", "kdialog", "kpackagetool6", "pipewire",
     "qml6-module-org-kde-kirigami", "qml6-module-org-kde-kquickcontrols", "xfce4-panel", "xfwm4",

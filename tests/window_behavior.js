@@ -24,7 +24,9 @@ export async function checkWindowBehavior({folders, key, helper, first, second, 
         return record?.icon.running && record.icon.windowsCount === 1;
     },
         'Running indicator did not update');
-    window.activate(global.get_current_time());
+    // There is no input event in the async test callback. On long-running hosts
+    // CURRENT_TIME can be ordered before the last virtual pointer event.
+    window.activate(global.display.get_current_time_roundtrip());
     await until(() => {
         record = [...folders._icons.values()].find(item => item.group.key === key && item.icon.mapped);
         return global.display.focus_window === window && record?.icon.focused;

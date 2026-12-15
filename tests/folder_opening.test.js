@@ -6,6 +6,8 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {runInNewContext} from 'node:vm';
 
+const compat = readFileSync(new URL('../extension/compat.js', import.meta.url), 'utf8')
+    .replace(/^import .*;\n/gm, '').replaceAll('export function ', 'function ');
 const source = readFileSync(new URL('../extension/folderAnimation.js', import.meta.url), 'utf8')
     .replace(/^import .*;\n/gm, '').replace('export class FolderAnimation', 'class FolderAnimation');
 
@@ -32,10 +34,11 @@ function fixture() {
     const stage = new Actor();
     stage.allocated = false;
     const parent = new Actor(stage), anchor = new Actor(parent);
-    const menu = {sourceActor: anchor, actor: new Actor(stage), opened: 0, open() { this.opened++; }};
+    const menu = {sourceActor: anchor, actor: new Actor(stage), opened: 0, open(options) { this.options = options; this.opened++; }};
     const host = {_enabled: true};
-    const FolderAnimation = runInNewContext(`${source}\nFolderAnimation`, {
-        global: {stage}, BoxPointer: {PopupAnimation: {NONE: 0}},
+    const PopupAnimation = {NONE: 0, FADE: 1, FULL: 3};
+    const FolderAnimation = runInNewContext(`${compat}\n${source}\nFolderAnimation`, {
+        global: {stage}, PopupAnimation, BoxPointer: {PopupAnimation},
     });
     const animation = new FolderAnimation(host);
     host._animation = animation;
@@ -48,7 +51,15 @@ test('a valid anchor opens immediately without forcing layout', () => {
     const {animation, menu, stage} = fixture();
     animation._expand(menu, 0);
     assert.equal(menu.opened, 1);
+    assert.equal(menu.options, 0);
     assert.equal(stage.signals.size, 0);
+});
+
+test('Shell 51 opening disables the built-in animation before the folder animation', () => {
+    const {animation, menu} = fixture();
+    menu._getPopupAnimationFromParams = () => {};
+    animation._expand(menu, 0);
+    assert.deepEqual({...menu.options}, {animate: false, fadeOnly: false});
 });
 
 test('reconstructed anchors open only after their ancestors finish allocating', () => {

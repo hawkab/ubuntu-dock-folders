@@ -9,7 +9,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import {WindowPreviewMenuItem} from 'file:///usr/share/gnome-shell/extensions/ubuntu-dock@ubuntu.com/windowPreview.js';
-import {setBoxOrientation} from './compat.js';
+import {popupOptions, setBoxOrientation} from './compat.js';
 
 /** Share focus between a folder and its window previews. */
 export class FolderMenuManager extends PopupMenu.PopupMenuManager {
@@ -45,12 +45,23 @@ export class FolderMenuManager extends PopupMenu.PopupMenuManager {
             Main.uiGroup.set_child_above_sibling(this.layer, null);
             this._grab = Main.pushModal(this.layer, this._grabParams);
             this.activeMenu = menu;
+            // Shell 51 moved keyboard navigation out of _onCapturedEvent.
+            if (!super._onCapturedEvent)
+                menu.actor.add_action_full('folder-key-controller', Clutter.EventPhase.CAPTURE, this._keyController);
             menu.actor.grab_key_focus();
         } else if (this.activeMenu === menu) {
+            if (!super._onCapturedEvent)
+                menu.actor.remove_action(this._keyController);
             this.activeMenu = null;
             Main.popModal(this._grab);
             this._grab = null;
         }
+    }
+
+    removeMenu(menu) {
+        if (menu === this.activeMenu)
+            this._onMenuOpenState(menu, false);
+        super.removeMenu(menu);
     }
 
     _onCapturedEvent(actor, event) {
@@ -60,7 +71,15 @@ export class FolderMenuManager extends PopupMenu.PopupMenuManager {
             event.type() === Clutter.EventType.TOUCH_BEGIN;
         if (primary && this.onFolderPress?.(event.get_coords()))
             return Clutter.EVENT_STOP;
-        return super._onCapturedEvent(actor, event);
+        if (super._onCapturedEvent)
+            return super._onCapturedEvent(actor, event);
+        // Our grab includes the preview layer. Close only for outside presses.
+        if (event.type() === Clutter.EventType.BUTTON_PRESS ||
+            event.type() === Clutter.EventType.TOUCH_BEGIN) {
+            this.activeMenu?.close();
+            return Clutter.EVENT_STOP;
+        }
+        return Clutter.EVENT_PROPAGATE;
     }
 }
 
@@ -218,7 +237,7 @@ export class WindowPreviews {
         });
         this.signature = null;
         this.update();
-        this.popup?.open(BoxPointer.PopupAnimation.FADE);
+        this.popup?.open(popupOptions(this.popup, BoxPointer.PopupAnimation.FADE));
     }
 
     update() {
@@ -270,7 +289,7 @@ export class WindowPreviews {
         this.entry = null;
         this.section = null;
         if (popup) {
-            popup.close(BoxPointer.PopupAnimation.NONE);
+            popup.close(popupOptions(popup, BoxPointer.PopupAnimation.NONE));
             popup.actor.hide();
             const id = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
                 this.pendingDestroy.delete(id);

@@ -42,7 +42,7 @@ export async function checkPreferencesWindows(folders, path, until, assert) {
         completed = true;
     } finally {
         for (const window of app?.get_windows() || [])
-            window.delete(global.get_current_time());
+            window.delete(global.display.get_current_time_roundtrip());
         if (!app)
             for (const child of children)
                 child.force_exit();

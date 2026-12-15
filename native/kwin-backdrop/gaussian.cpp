@@ -14,6 +14,16 @@
 using namespace KWin;
 
 namespace {
+template<typename Shader>
+bool usableShader(Shader *shader)
+{
+    if (!shader) return false;
+    if constexpr (requires { shader->isValid(); })
+        return shader->isValid();
+    // KWin 6.7 removed isValid(). Check the linked filter uniforms.
+    return shader->uniformLocation("direction") >= 0 && shader->uniformLocation("taps") >= 0;
+}
+
 /** Isolate the filter's GL state and restore it when rendering returns. */
 class FilterState {
 public:
@@ -78,7 +88,7 @@ GaussianBackdrop::~GaussianBackdrop() = default;
 
 bool GaussianBackdrop::valid() const
 {
-    return m_shader && m_shader->isValid();
+    return usableShader(m_shader.get());
 }
 
 bool GaussianBackdrop::allocate(const QSize &size)
