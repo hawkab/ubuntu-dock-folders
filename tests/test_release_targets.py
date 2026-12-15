@@ -20,7 +20,8 @@ import release_artifacts
 
 class ReleaseTargetTests(unittest.TestCase):
     def test_source_upload_metadata_matches_ubuntu_suite(self):
-        for suite, target in (("noble", "gnome"), ("resolute", "desktops")):
+        for suite, target, series in (("noble", "gnome", "24.04"), ("resolute", "desktops", "26.04"),
+                                      ("stonking", "desktops", "26.10")):
             with self.subTest(suite=suite), tempfile.TemporaryDirectory() as directory:
                 parent = Path(directory)
                 source, output = parent / "source", parent / "release"
@@ -31,7 +32,7 @@ class ReleaseTargetTests(unittest.TestCase):
                 (source / "scripts").mkdir()
                 for name in ("debian_target.py", "package_control.py"):
                     shutil.copy2(ROOT / "scripts" / name, source / "scripts" / name)
-                version = "1.1.3-1ubuntu" + ("24.04.1" if suite == "noble" else "26.04.1")
+                version = f"1.3.0-1ubuntu{series}.1"
 
                 def run(*command, **kwargs):
                     if command[0] == "/usr/bin/python3":

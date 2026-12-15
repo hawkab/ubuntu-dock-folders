@@ -3,7 +3,7 @@ Section: gnome
 Priority: optional
 Maintainer: Grigory Olshansky <14372308+hawkab@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13), fakeroot, gettext, gcc, pkg-config, apt-utils,
- libglib2.0-dev, gnome-shell (>= 46), gnome-shell (<< 47) | gnome-shell (>= 50), gnome-shell (<< 51),
+ libglib2.0-dev, gnome-shell (>= 46), gnome-shell (<< 47) | gnome-shell (>= 50), gnome-shell (<< 52),
  gnome-control-center, gnome-shell-extension-ubuntu-dock, dconf-cli, libgl1-mesa-dri, xwayland,
  libgtk-4-1, libadwaita-1-0, librsvg2-common, python3, python3-dev, python-gi-dev, python3-gi, python3-pil,
  python3-cairo, python3-gi-cairo, python3-yaml, python3-paramiko, python3-debian,
@@ -27,7 +27,7 @@ Description: Android-style application folders for Ubuntu Dock
  eight animations and adjust each folder background blur. The interface follows
  the system language and includes 30 translations.
  .
- Supports Ubuntu 26.04 / GNOME 50 and Ubuntu 24.04 / GNOME 46 with Ubuntu Dock.
+ Supports Ubuntu Dock on GNOME 46, 50 and 51 (Ubuntu 24.04, 26.04 and 26.10).
  After installing,
  run ubuntu-dock-folders enable --ubuntu-settings as your desktop user,
  then log out and back in.

@@ -16,7 +16,7 @@ from debian.deb822 import Deb822
 from package_control import description
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGETS = {"noble": "gnome", "resolute": "desktops"}
+TARGETS = {"noble": "gnome", "resolute": "desktops", "stonking": "desktops"}
 DESKTOP_DEPENDENCIES = (
     "cmake", "kwin-dev", "kwin-x11-dev", "qt6-base-private-dev", "qt6-declarative-dev",
     "qt6-shader-baker", "libwayland-dev", "libkf6windowsystem-dev", "libxfce4panel-2.0-dev",
@@ -152,7 +152,7 @@ def main():
     if options.command == "configure":
         suite = options.suite or platform.freedesktop_os_release().get("VERSION_CODENAME")
         if suite not in TARGETS:
-            parser.error("Build on Ubuntu 24.04 or 26.04, or specify its --suite.")
+            parser.error("Build on Ubuntu 24.04, 26.04 or 26.10, or specify its --suite.")
         configure(ROOT, suite, options.version)
     else:
         {"build": build, "check": check, "install": install, "dependencies": dependencies}[options.command]()

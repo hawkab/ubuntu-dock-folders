@@ -26,7 +26,7 @@ def description(desktops=False):
     else:
         title = "Android-style application folders for Ubuntu Dock\n"
         setup = (
-            " Supports Ubuntu 26.04 / GNOME 50 and Ubuntu 24.04 / GNOME 46 with Ubuntu Dock.\n"
+            " Supports Ubuntu Dock on GNOME 46, 50 and 51 (Ubuntu 24.04, 26.04 and 26.10).\n"
             " Run ubuntu-dock-folders enable --ubuntu-settings as your desktop user,\n"
             " then log out and back in.\n"
         )

@@ -52,14 +52,14 @@ class InstallTests(unittest.TestCase):
             patch.object(manage.Path, "exists", return_value=True),
             patch.object(manage.subprocess, "check_output") as version,
         ):
-            for value in ("GNOME Shell 46.0", "GNOME Shell 50.1"):
+            for value in ("GNOME Shell 46.0", "GNOME Shell 50.1", "GNOME Shell 51.0", "GNOME Shell 51.2"):
                 with self.subTest(version=value):
                     version.return_value = value
                     manage.check_requirements()
-            for value in ("GNOME Shell 45.0", "GNOME Shell 47.2", "GNOME Shell 49.0", "GNOME Shell 51.0"):
+            for value in ("GNOME Shell 45.0", "GNOME Shell 47.2", "GNOME Shell 49.0", "GNOME Shell 52.0"):
                 with self.subTest(version=value):
                     version.return_value = value
-                    with self.assertRaisesRegex(RuntimeError, "Ubuntu 26.04 / GNOME Shell 50.*Ubuntu 24.04 / GNOME Shell 46"):
+                    with self.assertRaisesRegex(RuntimeError, "Ubuntu 26.10 / GNOME Shell 51.*Ubuntu 26.04 / GNOME Shell 50.*Ubuntu 24.04 / GNOME Shell 46"):
                         manage.check_requirements()
 
 

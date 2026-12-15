@@ -43,8 +43,8 @@ def check_requirements():
     if not shutil.which("gnome-extensions"):
         raise RuntimeError("GNOME Shell is required.")
     version = subprocess.check_output(["gnome-shell", "--version"], text=True)
-    if not re.search(r"\b(?:46|50)\.", version):
-        raise RuntimeError("This release supports Ubuntu 26.04 / GNOME Shell 50 and Ubuntu 24.04 / GNOME Shell 46.")
+    if not re.search(r"\b(?:46|50|51)\.", version):
+        raise RuntimeError("This release supports Ubuntu 26.10 / GNOME Shell 51, Ubuntu 26.04 / GNOME Shell 50 and Ubuntu 24.04 / GNOME Shell 46.")
     dock = Path("/usr/share/gnome-shell/extensions/ubuntu-dock@ubuntu.com")
     if not dock.exists():
         raise RuntimeError("Install gnome-shell-extension-ubuntu-dock first.")

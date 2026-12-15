@@ -119,7 +119,7 @@ class DebianTargetTests(unittest.TestCase):
         self.assertEqual(debian_target.selected(self.root), "gnome")
 
     def test_reconfiguring_same_suite_is_idempotent(self):
-        for suite in ("noble", "resolute"):
+        for suite in ("noble", "resolute", "stonking"):
             debian_target.configure(self.root, suite)
             expected = (self.root / "debian/control").read_bytes()
             debian_target.configure(self.root, suite)

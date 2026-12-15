@@ -108,7 +108,7 @@ def publish_github(directory, manifest, settings):
     if existing is None:
         notes = (
             f"Ubuntu Dock Folders {manifest['upstream']}\n\n"
-            "Ubuntu 24.04: GNOME 46. Ubuntu 26.04: GNOME 50, KDE Plasma 6.6 and Xfce 4.20.\n\n"
+            "Ubuntu 24.04 supports GNOME 46, Ubuntu 26.04 supports GNOME 50 and Ubuntu 26.10 supports GNOME 51. The 26.04 and 26.10 packages also include KDE Plasma and Xfce adapters.\n\n"
             f"Install and receive updates: {settings['apt_url']}\n\n"
             f"PPA: https://launchpad.net/~{settings['launchpad_owner']}"
             f"/+archive/ubuntu/{settings['launchpad_archive']}\n\n"

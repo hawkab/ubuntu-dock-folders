@@ -40,7 +40,8 @@ class ReleasePipelineTests(unittest.TestCase):
 
     def test_release_waits_for_every_launchpad_target(self):
         targets = [{"suite": "noble", "version": "9.8.7-1ubuntu24.04.1"},
-                   {"suite": "resolute", "version": "9.8.7-1ubuntu26.04.1"}]
+                   {"suite": "resolute", "version": "9.8.7-1ubuntu26.04.1"},
+                   {"suite": "stonking", "version": "9.8.7-1ubuntu26.10.1"}]
         settings = {"github_repository": "example/folders", "apt_url": "https://example.invalid/apt/"}
         with (
             patch.object(release, "publish_github"), patch.object(release, "publish_apt"),

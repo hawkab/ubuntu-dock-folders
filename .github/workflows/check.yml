@@ -30,6 +30,8 @@ jobs:
             suite: noble
           - ubuntu: '26.04'
             suite: resolute
+          - ubuntu: '26.10'
+            suite: stonking
     container:
       image: ubuntu:${{ matrix.ubuntu }}
       options: --cpus 2 --memory 3g --init

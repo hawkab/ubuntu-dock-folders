@@ -17,7 +17,7 @@
     <p>Organize Ubuntu Dock with application folders. Drag one icon onto another to create a folder, reorder its applications, or drag them back to the dock. Folders show real application icons and a shared running indicator.</p>
     <p>Customize each folder with a name, colors, transparency and wallpaper. Choose scale or genie animations, and optionally enable frosted glass with a blurred background. The interface follows your system language.</p>
     <p>Pin existing GNOME app-grid folders and synchronize their names and applications. Hover over an application inside a folder to preview, activate or close its windows. Running indicators appear when windows open, including during application startup. Undo the last grouping move from its notification, the folder header or Ctrl+Z.</p>
-    <p>Designed for desktop and laptop computers running Ubuntu 26.04 with GNOME Shell 50 and Ubuntu Dock, with backward compatibility for Ubuntu 24.04 and GNOME Shell 46. Keyboard, mouse and touch input are supported. This is a GNOME desktop extension; Android and iOS are not supported. After installation, enable the extension for your desktop account and log out and back in. The optional Settings integration adds Dock folders to Ubuntu Desktop settings.</p>
+    <p>Designed for Ubuntu Dock on Ubuntu 26.10 with GNOME Shell 51, Ubuntu 26.04 with GNOME Shell 50 and Ubuntu 24.04 with GNOME Shell 46. Keyboard, mouse and touch input are supported. This is a GNOME desktop extension; Android and iOS are not supported. After installation, enable the extension for your desktop account and log out and back in. The optional Settings integration adds Dock folders to Ubuntu Desktop settings.</p>
   </description>
   <developer id="io.github.hawkab">
     <name>Grigory Olshansky</name>
@@ -111,6 +111,11 @@
     <content_attribute id="violence-slavery">none</content_attribute>
   </content_rating>
   <releases>
+    <release version="1.3.0" date="2026-12-15">
+      <description>
+        <p>Support GNOME Shell 51 and Ubuntu Dock on Ubuntu 26.10. Keep support for GNOME Shell 46 and 50 on Ubuntu 24.04 and 26.04.</p>
+      </description>
+    </release>
     <release version="1.2.4" date="2026-11-11">
       <description>
         <p>Fix session startup on GNOME desktops managed by systemd. Skip autostart when the package executable has been removed.</p>

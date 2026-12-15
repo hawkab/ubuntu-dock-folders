@@ -16,3 +16,7 @@ version_suffix = "1ubuntu24.04.1"
 [[launchpad_targets]]
 suite = "resolute"
 version_suffix = "1ubuntu26.04.1"
+
+[[launchpad_targets]]
+suite = "stonking"
+version_suffix = "1ubuntu26.10.1"

@@ -230,7 +230,7 @@ def package(extension, stage_only=False):
     control.mkdir()
     (control / "prerm").write_text((ROOT / "debian/ubuntu-dock-folders.prerm").read_text().replace("#DEBHELPER#\n", ""))
     (control / "prerm").chmod(0o755)
-    dependencies = "gnome-shell (>= 46), gnome-shell (<< 47) | gnome-shell (>= 50), gnome-shell (<< 51), gnome-shell-extension-ubuntu-dock, gjs, python3, python3-gi, python3-cairo, python3-gi-cairo, python3-pil, gir1.2-gtk-4.0, gir1.2-adw-1"
+    dependencies = "gnome-shell (>= 46), gnome-shell (<< 47) | gnome-shell (>= 50), gnome-shell (<< 52), gnome-shell-extension-ubuntu-dock, gjs, python3, python3-gi, python3-cairo, python3-gi-cairo, python3-pil, gir1.2-gtk-4.0, gir1.2-adw-1"
     dependencies += ", " + subprocess.check_output(
         ["dpkg-shlibdeps", "-O", "-e" + str(destination / "integration/settings-integration.so")],
         cwd=ROOT, text=True).strip().removeprefix("shlibs:Depends=")

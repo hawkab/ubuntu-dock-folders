@@ -19,7 +19,8 @@ import release_publish
 
 class ReleaseBinaryTests(unittest.TestCase):
     targets = [{"suite": "noble", "version": "9.8.7-1ubuntu24.04.1"},
-               {"suite": "resolute", "version": "9.8.7-1ubuntu26.04.1"}]
+               {"suite": "resolute", "version": "9.8.7-1ubuntu26.04.1"},
+               {"suite": "stonking", "version": "9.8.7-1ubuntu26.10.1"}]
 
     def test_reuse_requires_completed_checks_for_the_same_commit_and_repository(self):
         valid = {"head_sha": "reviewed", "status": "completed", "conclusion": "success",
@@ -49,12 +50,12 @@ class ReleaseBinaryTests(unittest.TestCase):
                 "files": {name: sha256(package)},
             }))
 
-    def test_accepts_matching_packages_for_both_ubuntu_series(self):
+    def test_accepts_matching_packages_for_all_ubuntu_series(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             self.bundles(root)
             self.assertEqual(set(release_binaries.checked(root, self.targets, "amd64", "reviewed")),
-                             {"noble", "resolute"})
+                             {"noble", "resolute", "stonking"})
 
     def test_rejects_wrong_commit_missing_suite_or_changed_package(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -83,9 +84,9 @@ class ReleaseBinaryTests(unittest.TestCase):
                 command.return_value.returncode = 0
                 release_publish.publish_apt(root, settings, {})
                 self.assertEqual([call.args[2]["suite"] for call in update.call_args_list],
-                                 ["noble", "resolute"])
+                                 ["noble", "resolute", "stonking"])
                 self.assertEqual([call.args[0].name for call in update.call_args_list],
-                                 ["noble.deb", "resolute.deb"])
+                                 ["noble.deb", "resolute.deb", "stonking.deb"])
 
 
 if __name__ == "__main__":
